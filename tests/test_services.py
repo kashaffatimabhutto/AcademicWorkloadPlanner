@@ -236,3 +236,68 @@ def test_remaining_workload():
     )
 
     assert remaining == 3
+
+
+# ============================================================
+# DEPENDENCY TEST
+# ============================================================
+
+def test_dependency_blocks_completion(monkeypatch):
+
+    from services import task_service
+
+    class FakeDependency:
+
+        def __init__(self):
+            self.depends_on_task_id = 5
+
+    prerequisite = FakeTask(
+        "Lab Task 3",
+        datetime.now() + timedelta(days=5),
+        3,
+        2,
+        status="Pending"
+    )
+
+    prerequisite.id = 5
+
+    dependent = FakeTask(
+        "Project Work 4",
+        datetime.now() + timedelta(days=5),
+        4,
+        3,
+        status="Pending"
+    )
+
+    dependent.id = 6
+
+    monkeypatch.setattr(
+        task_service,
+        "get_tasks_by_user",
+        lambda db, user_id: [
+            prerequisite,
+            dependent
+        ]
+    )
+
+    monkeypatch.setattr(
+        task_service,
+        "get_dependencies_for_task",
+        lambda db, task_id: [
+            FakeDependency()
+        ]
+    )
+
+    updated_task, message = task_service.change_task_status(
+        None,
+        6,
+        1,
+        "Completed"
+    )
+
+    assert updated_task is None
+
+    assert (
+        "Complete prerequisite task(s) first"
+        in message
+    )

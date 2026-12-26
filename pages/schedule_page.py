@@ -97,6 +97,38 @@ def show_schedule_page():
                 f"considered while generating the schedule."
             )
 
+            task_by_id = {
+                task.id: task
+                for task in tasks
+            }
+
+            with st.expander(
+                "🔗 View Task Dependencies"
+            ):
+
+                for dependency in dependencies:
+
+                    dependent_task = task_by_id.get(
+                        dependency.task_id
+                    )
+
+                    prerequisite_task = task_by_id.get(
+                        dependency.depends_on_task_id
+                    )
+
+                    if (
+                        dependent_task
+                        and prerequisite_task
+                    ):
+
+                        st.write(
+                            f"**Task #{dependent_task.id} "
+                            f"({dependent_task.title})** "
+                            f"depends on "
+                            f"**Task #{prerequisite_task.id} "
+                            f"({prerequisite_task.title})**"
+                        )
+
         # ------------------------------------------------
         # GENERATE BUTTON
         # ------------------------------------------------
@@ -170,7 +202,8 @@ def show_schedule_page():
                 for item in day_items:
 
                     st.write(
-                        f"📝 **{item['task_title']}** — "
+                        f"📝 **{item['task_title']}** "
+                        f"(Task #{item['task_id']}) — "
                         f"{item['hours']:.1f} hours"
                     )
 
@@ -194,11 +227,22 @@ def show_schedule_page():
 
             for item in unscheduled:
 
+                reason = item.get(
+                    "reason"
+                )
+
                 st.error(
-                    f"📝 {item['task_title']} — "
+                    f"📝 **{item['task_title']}** "
+                    f"(Task #{item['task_id']}) — "
                     f"{item['remaining_hours']:.1f} "
                     f"hours remaining"
                 )
+
+                if reason:
+
+                    st.caption(
+                        f"Reason: {reason}"
+                    )
 
         elif schedule:
 

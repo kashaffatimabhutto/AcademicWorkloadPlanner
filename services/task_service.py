@@ -7,6 +7,10 @@ from repositories.task_repository import (
     delete_task
 )
 
+from repositories.dependency_repository import (
+    get_dependencies_for_task
+)
+
 
 def add_task(
     db: Session,
@@ -49,6 +53,82 @@ def change_task_status(
     user_id: int,
     status: str
 ):
+    # --------------------------------------------------------
+    # DEPENDENCY COMPLETION RULE
+    # --------------------------------------------------------
+    # A task cannot be marked Completed if any of its
+    # prerequisites are still incomplete.
+    # --------------------------------------------------------
+
+    if status == "Completed":
+
+        # Get all tasks belonging to this user.
+        user_tasks = get_tasks_by_user(
+            db,
+            user_id
+        )
+
+        # Find the requested task and verify ownership.
+        task = next(
+            (
+                item
+                for item in user_tasks
+                if item.id == task_id
+            ),
+            None
+        )
+
+        if not task:
+            return None, "Task not found."
+
+        # Get prerequisites for this task.
+        dependencies = get_dependencies_for_task(
+            db,
+            task_id
+        )
+
+        # Build a quick lookup of the user's tasks.
+        task_by_id = {
+            item.id: item
+            for item in user_tasks
+        }
+
+        # Check every prerequisite.
+        incomplete_prerequisites = []
+
+        for dependency in dependencies:
+
+            prerequisite = task_by_id.get(
+                dependency.depends_on_task_id
+            )
+
+            if prerequisite is None:
+                continue
+
+            if prerequisite.status != "Completed":
+
+                incomplete_prerequisites.append(
+                    prerequisite.title
+                )
+
+        # Block completion if prerequisites are incomplete.
+        if incomplete_prerequisites:
+
+            prerequisite_names = ", ".join(
+                incomplete_prerequisites
+            )
+
+            return (
+                None,
+                "Cannot mark this task as Completed. "
+                "Complete prerequisite task(s) first: "
+                f"{prerequisite_names}"
+            )
+
+    # --------------------------------------------------------
+    # NORMAL STATUS UPDATE
+    # --------------------------------------------------------
+
     task = update_task_status(
         db,
         task_id,

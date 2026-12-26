@@ -3,9 +3,7 @@ from datetime import datetime, timedelta
 
 def _build_dependency_map(tasks, dependencies):
     """
-    Build a dependency map.
-
-    Format:
+    Build:
         task_id -> [prerequisite_task_id, ...]
     """
 
@@ -38,12 +36,6 @@ def _build_dependency_map(tasks, dependencies):
 def _topological_sort(tasks, dependency_map):
     """
     Return tasks in dependency order.
-
-    A prerequisite always appears before the task
-    that depends on it.
-
-    Returns:
-        ordered_tasks, has_cycle
     """
 
     task_by_id = {
@@ -90,7 +82,6 @@ def _topological_sort(tasks, dependency_map):
         if task.id not in visited:
 
             if not visit(task.id):
-
                 return [], True
 
     return ordered, False
@@ -102,19 +93,18 @@ def generate_schedule(
     dependencies=None
 ):
     """
-    Generate a dependency-aware study schedule.
+    Generate dependency-aware study schedule.
 
     Rules:
     - Completed tasks are ignored.
-    - Tasks with prerequisites are scheduled after
-      their prerequisites.
-    - Earlier deadlines receive higher scheduling priority.
-    - Higher importance receives higher priority.
-    - Estimated effort is considered.
+    - Prerequisites must be completed or fully scheduled
+      before dependent tasks.
+    - Completed prerequisites do not consume schedule time.
     - Daily study capacity is never exceeded.
-    - Work is scheduled from today toward the deadline.
-    - Tasks that cannot fit are reported.
-    - Zero-hour schedule entries are never created.
+    - Earlier deadlines get priority.
+    - Importance and effort are considered.
+    - Tasks that cannot be completed before deadline
+      are reported as unscheduled.
     """
 
     # --------------------------------------------------------
@@ -127,7 +117,7 @@ def generate_schedule(
     }
 
     # --------------------------------------------------------
-    # TASKS
+    # PENDING TASKS
     # --------------------------------------------------------
 
     pending_tasks = [
@@ -164,7 +154,8 @@ def generate_schedule(
             {
                 "task_id": None,
                 "task_title": "Circular dependency detected",
-                "remaining_hours": 0
+                "remaining_hours": 0,
+                "reason": "Circular dependency detected."
             }
         ]
 
@@ -182,7 +173,7 @@ def generate_schedule(
             task_position.get(task.id, 0),
             task.deadline,
             -task.importance,
-            -task.estimated_hours
+            -float(task.estimated_hours)
         )
     )
 
@@ -195,36 +186,67 @@ def generate_schedule(
 
     today = datetime.now().date()
 
-    # Track the latest day on which each prerequisite
-    # was scheduled.
+    # Last day on which a prerequisite was scheduled.
     task_last_scheduled_day = {}
 
+    # Tasks that could not be fully scheduled.
+    blocked_tasks = set()
+
     for task in ordered_tasks:
+
+        task_id = task.id
 
         remaining_hours = round(
             float(task.estimated_hours),
             2
         )
 
-        # Ignore extremely small floating-point values.
-        if remaining_hours <= 0.01:
-            continue
-
         deadline = task.deadline.date()
 
         # ----------------------------------------------------
-        # DEPENDENCY CHECK
+        # CHECK PREREQUISITES
         # ----------------------------------------------------
 
         prerequisites = dependency_map.get(
-            task.id,
+            task_id,
             []
         )
+
+        blocking_prerequisites = []
 
         prerequisite_end_day = today - timedelta(days=1)
 
         for prerequisite_id in prerequisites:
 
+            # Find prerequisite task.
+            prerequisite_task = next(
+                (
+                    item
+                    for item in tasks
+                    if item.id == prerequisite_id
+                ),
+                None
+            )
+
+            if prerequisite_task is None:
+                continue
+
+            # Completed prerequisite is already satisfied.
+            if prerequisite_task.status == "Completed":
+                continue
+
+            # If prerequisite itself could not be fully
+            # scheduled, this task must also be blocked.
+            if prerequisite_id in blocked_tasks:
+
+                blocking_prerequisites.append(
+                    prerequisite_task.title
+                )
+
+                continue
+
+            # If prerequisite was fully scheduled,
+            # dependent task can start afterward.
             if prerequisite_id in task_last_scheduled_day:
 
                 prerequisite_day = (
@@ -239,24 +261,35 @@ def generate_schedule(
                         prerequisite_day
                     )
 
-        earliest_allowed_day = max(
-            today,
-            prerequisite_end_day + timedelta(days=1)
-        )
+            else:
+
+                # Safety check:
+                # prerequisite is pending but has not
+                # been successfully scheduled.
+                blocking_prerequisites.append(
+                    prerequisite_task.title
+                )
 
         # ----------------------------------------------------
-        # CHECK DEADLINE
+        # BLOCK DEPENDENT TASK
         # ----------------------------------------------------
 
-        if earliest_allowed_day > deadline:
+        if blocking_prerequisites:
+
+            names = ", ".join(
+                blocking_prerequisites
+            )
+
+            blocked_tasks.add(task_id)
 
             unscheduled.append(
                 {
-                    "task_id": task.id,
+                    "task_id": task_id,
                     "task_title": task.title,
-                    "remaining_hours": round(
-                        remaining_hours,
-                        2
+                    "remaining_hours": remaining_hours,
+                    "reason": (
+                        "Blocked by incomplete prerequisite task(s): "
+                        f"{names}"
                     )
                 }
             )
@@ -264,7 +297,35 @@ def generate_schedule(
             continue
 
         # ----------------------------------------------------
-        # SCHEDULE FROM EARLIEST AVAILABLE DAY
+        # EARLIEST ALLOWED DAY
+        # ----------------------------------------------------
+
+        earliest_allowed_day = max(
+            today,
+            prerequisite_end_day + timedelta(days=1)
+        )
+
+        # ----------------------------------------------------
+        # DEADLINE CHECK
+        # ----------------------------------------------------
+
+        if earliest_allowed_day > deadline:
+
+            blocked_tasks.add(task_id)
+
+            unscheduled.append(
+                {
+                    "task_id": task_id,
+                    "task_title": task.title,
+                    "remaining_hours": remaining_hours,
+                    "reason": "No available study time before deadline."
+                }
+            )
+
+            continue
+
+        # ----------------------------------------------------
+        # SCHEDULE TASK
         # ----------------------------------------------------
 
         current_day = earliest_allowed_day
@@ -292,9 +353,8 @@ def generate_schedule(
                 if item["date"] == current_day
             )
 
-            remaining_capacity = round(
-                capacity - used_hours,
-                2
+            remaining_capacity = (
+                capacity - used_hours
             )
 
             if remaining_capacity > 0.01:
@@ -309,47 +369,46 @@ def generate_schedule(
                     2
                 )
 
-                # Never create a 0.0-hour schedule entry.
-                if hours_to_schedule <= 0:
-                    current_day += timedelta(days=1)
-                    continue
+                if hours_to_schedule > 0:
 
-                schedule.append(
-                    {
-                        "task_id": task.id,
-                        "task_title": task.title,
-                        "date": current_day,
-                        "hours": hours_to_schedule
-                    }
-                )
+                    schedule.append(
+                        {
+                            "task_id": task_id,
+                            "task_title": task.title,
+                            "date": current_day,
+                            "hours": hours_to_schedule
+                        }
+                    )
 
-                remaining_hours = round(
-                    remaining_hours - hours_to_schedule,
-                    2
-                )
+                    remaining_hours = round(
+                        remaining_hours - hours_to_schedule,
+                        2
+                    )
 
-                # Remove tiny floating-point leftovers.
-                if remaining_hours <= 0.01:
-                    remaining_hours = 0
-
-                scheduled_any = True
-                last_scheduled_day = current_day
+                    scheduled_any = True
+                    last_scheduled_day = current_day
 
             current_day += timedelta(days=1)
 
         # ----------------------------------------------------
-        # UNSCHEDULABLE TASK
+        # TASK NOT FULLY SCHEDULED
         # ----------------------------------------------------
 
         if remaining_hours > 0.01:
 
+            blocked_tasks.add(task_id)
+
             unscheduled.append(
                 {
-                    "task_id": task.id,
+                    "task_id": task_id,
                     "task_title": task.title,
                     "remaining_hours": round(
                         remaining_hours,
                         2
+                    ),
+                    "reason": (
+                        "Not enough available study time "
+                        "before the deadline."
                     )
                 }
             )
@@ -357,7 +416,7 @@ def generate_schedule(
         elif scheduled_any:
 
             task_last_scheduled_day[
-                task.id
+                task_id
             ] = last_scheduled_day
 
     return schedule, unscheduled
@@ -375,16 +434,13 @@ def get_schedule_summary(schedule):
         day = item["date"]
 
         if day not in summary:
-
             summary[day] = 0
 
-        summary[day] += float(item["hours"])
-
-    # Keep displayed totals clean.
-    for day in summary:
-        summary[day] = round(
-            summary[day],
-            2
+        summary[day] += float(
+            item["hours"]
         )
 
-    return summary
+    return {
+        day: round(hours, 2)
+        for day, hours in summary.items()
+    }

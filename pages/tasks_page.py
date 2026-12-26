@@ -49,7 +49,9 @@ def show_tasks_page():
             for course in courses
         }
 
-        # ---------------- ADD TASK ----------------
+        # ====================================================
+        # ADD TASK
+        # ====================================================
 
         st.subheader("➕ Add Task")
 
@@ -114,7 +116,9 @@ def show_tasks_page():
 
         st.divider()
 
-        # ---------------- TASK LIST ----------------
+        # ====================================================
+        # TASK LIST
+        # ====================================================
 
         st.subheader("📋 Your Tasks")
 
@@ -145,7 +149,10 @@ def show_tasks_page():
                 else "Unknown Course"
             )
 
-            # Calculate priority
+            # =================================================
+            # PRIORITY
+            # =================================================
+
             priority_score = calculate_priority(
                 task
             )
@@ -154,7 +161,9 @@ def show_tasks_page():
                 priority_score
             )
 
-            # ---------------- TASK DETAILS ----------------
+            # =================================================
+            # TASK DETAILS
+            # =================================================
 
             st.markdown(
                 f"### 📝 {task.title}"
@@ -189,26 +198,26 @@ def show_tasks_page():
                 f"{priority_label}"
             )
 
-            # ---------------- STATUS ----------------
+            # =================================================
+            # STATUS
+            # =================================================
+
+            status_options = [
+                "Pending",
+                "In Progress",
+                "Completed"
+            ]
+
+            current_index = (
+                status_options.index(task.status)
+                if task.status in status_options
+                else 0
+            )
 
             new_status = st.selectbox(
                 "Status",
-                [
-                    "Pending",
-                    "In Progress",
-                    "Completed"
-                ],
-                index=[
-                    "Pending",
-                    "In Progress",
-                    "Completed"
-                ].index(task.status)
-                if task.status in [
-                    "Pending",
-                    "In Progress",
-                    "Completed"
-                ]
-                else 0,
+                status_options,
+                index=current_index,
                 key=f"status_{task.id}"
             )
 
@@ -217,20 +226,34 @@ def show_tasks_page():
                 key=f"update_{task.id}"
             ):
 
-                change_task_status(
+                updated_task, message = change_task_status(
                     db,
                     task.id,
                     user_id,
                     new_status
                 )
 
-                st.success(
-                    "Status updated."
-                )
+                # ---------------------------------------------
+                # SUCCESS
+                # ---------------------------------------------
 
-                st.rerun()
+                if updated_task:
 
-            # ---------------- DELETE ----------------
+                    st.success(message)
+
+                    st.rerun()
+
+                # ---------------------------------------------
+                # ERROR / DEPENDENCY BLOCK
+                # ---------------------------------------------
+
+                else:
+
+                    st.error(message)
+
+            # =================================================
+            # DELETE TASK
+            # =================================================
 
             if st.button(
                 "🗑️ Delete Task",
