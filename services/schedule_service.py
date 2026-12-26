@@ -24,8 +24,6 @@ def _build_dependency_map(tasks, dependencies):
         task_id = dependency.task_id
         prerequisite_id = dependency.depends_on_task_id
 
-        # Only consider dependencies belonging to
-        # tasks in the current user's task list.
         if (
             task_id in task_ids
             and prerequisite_id in task_ids
@@ -116,6 +114,7 @@ def generate_schedule(
     - Daily study capacity is never exceeded.
     - Work is scheduled from today toward the deadline.
     - Tasks that cannot fit are reported.
+    - Zero-hour schedule entries are never created.
     """
 
     # --------------------------------------------------------
@@ -123,7 +122,7 @@ def generate_schedule(
     # --------------------------------------------------------
 
     available_hours = {
-        item.day_of_week: item.available_hours
+        item.day_of_week: float(item.available_hours)
         for item in availability
     }
 
@@ -135,6 +134,7 @@ def generate_schedule(
         task
         for task in tasks
         if task.status != "Completed"
+        and float(task.estimated_hours) > 0
     ]
 
     if not pending_tasks:
@@ -170,10 +170,6 @@ def generate_schedule(
 
     # --------------------------------------------------------
     # PRIORITY ORDER
-    #
-    # Dependencies are handled first.
-    # Within dependency levels, deadline and importance
-    # are considered.
     # --------------------------------------------------------
 
     task_position = {
@@ -205,9 +201,14 @@ def generate_schedule(
 
     for task in ordered_tasks:
 
-        remaining_hours = float(
-            task.estimated_hours
+        remaining_hours = round(
+            float(task.estimated_hours),
+            2
         )
+
+        # Ignore extremely small floating-point values.
+        if remaining_hours <= 0.01:
+            continue
 
         deadline = task.deadline.date()
 
@@ -243,25 +244,6 @@ def generate_schedule(
             prerequisite_end_day + timedelta(days=1)
         )
 
-        # If prerequisite is completed, it does not
-        # need to reserve time.
-        for prerequisite_id in prerequisites:
-
-            prerequisite_task = next(
-                (
-                    item
-                    for item in tasks
-                    if item.id == prerequisite_id
-                ),
-                None
-            )
-
-            if (
-                prerequisite_task
-                and prerequisite_task.status == "Completed"
-            ):
-                continue
-
         # ----------------------------------------------------
         # CHECK DEADLINE
         # ----------------------------------------------------
@@ -272,7 +254,10 @@ def generate_schedule(
                 {
                     "task_id": task.id,
                     "task_title": task.title,
-                    "remaining_hours": remaining_hours
+                    "remaining_hours": round(
+                        remaining_hours,
+                        2
+                    )
                 }
             )
 
@@ -288,7 +273,7 @@ def generate_schedule(
         last_scheduled_day = None
 
         while (
-            remaining_hours > 0
+            remaining_hours > 0.01
             and current_day <= deadline
         ):
 
@@ -302,21 +287,32 @@ def generate_schedule(
             )
 
             used_hours = sum(
-                item["hours"]
+                float(item["hours"])
                 for item in schedule
                 if item["date"] == current_day
             )
 
-            remaining_capacity = (
-                capacity - used_hours
+            remaining_capacity = round(
+                capacity - used_hours,
+                2
             )
 
-            if remaining_capacity > 0:
+            if remaining_capacity > 0.01:
 
                 hours_to_schedule = min(
                     remaining_hours,
                     remaining_capacity
                 )
+
+                hours_to_schedule = round(
+                    hours_to_schedule,
+                    2
+                )
+
+                # Never create a 0.0-hour schedule entry.
+                if hours_to_schedule <= 0:
+                    current_day += timedelta(days=1)
+                    continue
 
                 schedule.append(
                     {
@@ -327,9 +323,14 @@ def generate_schedule(
                     }
                 )
 
-                remaining_hours -= (
-                    hours_to_schedule
+                remaining_hours = round(
+                    remaining_hours - hours_to_schedule,
+                    2
                 )
+
+                # Remove tiny floating-point leftovers.
+                if remaining_hours <= 0.01:
+                    remaining_hours = 0
 
                 scheduled_any = True
                 last_scheduled_day = current_day
@@ -340,13 +341,16 @@ def generate_schedule(
         # UNSCHEDULABLE TASK
         # ----------------------------------------------------
 
-        if remaining_hours > 0:
+        if remaining_hours > 0.01:
 
             unscheduled.append(
                 {
                     "task_id": task.id,
                     "task_title": task.title,
-                    "remaining_hours": remaining_hours
+                    "remaining_hours": round(
+                        remaining_hours,
+                        2
+                    )
                 }
             )
 
@@ -374,6 +378,13 @@ def get_schedule_summary(schedule):
 
             summary[day] = 0
 
-        summary[day] += item["hours"]
+        summary[day] += float(item["hours"])
+
+    # Keep displayed totals clean.
+    for day in summary:
+        summary[day] = round(
+            summary[day],
+            2
+        )
 
     return summary
