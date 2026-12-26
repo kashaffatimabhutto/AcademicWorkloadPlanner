@@ -1,13 +1,18 @@
-# Software Requirements Specification (SRS)
+# SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
 
-## Academic Workload Planner
+# Academic Workload Planner
 
-**Student:** Kashaf Fatima  
-**Roll No:** 2412122  
 **Course:** CSC3109 – Introduction to Software Engineering  
-**Instructor:** Abdul Muqtadar  
 **University:** SZABIST University Larkana  
-**Project:** Academic Workload Planner  
+**Instructor:** Abdul Muqtadar  
+
+## Team Members
+
+| Name | Roll Number |
+|---|---|
+| Kashaf Fatima | 2412122 |
+| Kashish Ganglani | 2412123 |
+| Mariyam Memon | 2412125 |
 
 ---
 
@@ -15,600 +20,773 @@
 
 ## 1.1 Purpose
 
-The Academic Workload Planner is a multi-user academic planning application designed to help students manage courses, academic tasks, deadlines and study availability.
+The purpose of the Academic Workload Planner is to provide students with a structured system for managing their academic workload.
 
-The system helps students prioritize tasks, analyze workload, identify deadline conflicts, generate study schedules, manage task dependencies and monitor academic progress.
+The system allows students to manage courses, assignments, quizzes, examinations, projects and other academic tasks. It helps students prioritize their work, analyze workload, detect deadline conflicts, generate study schedules and monitor academic progress.
 
-The application is implemented using Python and Streamlit with a local SQLite database.
+## 1.2 Problem Statement
+
+Students often manage assignments, quizzes, examinations, projects and presentations across several courses. Simply recording tasks does not help students decide what to work on first, determine whether their workload is realistic, or identify deadline conflicts.
+
+The Academic Workload Planner addresses these problems by providing task management, priority calculation, workload analysis, conflict detection, scheduling and progress analytics.
+
+## 1.3 Project Objectives
+
+The main objectives are:
+
+- Manage multiple student accounts.
+- Allow users to create and manage courses.
+- Allow users to create and manage academic tasks.
+- Store task deadlines, importance and estimated effort.
+- Calculate task priorities.
+- Analyze daily workload.
+- Compare workload with available study hours.
+- Detect deadline and workload conflicts.
+- Manage task dependencies.
+- Generate a suggested study schedule.
+- Display academic progress analytics.
+- Provide secure authentication using password hashing and JWT.
+- Maintain user data isolation.
+- Provide automated unit and integration testing.
+- Use Git and GitHub for version control.
+- Use GitHub Actions for Continuous Integration.
 
 ---
 
-# 2. Project Scope
+# 2. Scope
 
-## 2.1 In Scope
+## 2.1 In-Scope
 
-The system provides:
+The system includes:
 
-- Multi-user registration and login
-- Password hashing
-- JWT-based authentication
-- Course management
-- Academic task management
-- Task priority calculation
-- Daily study availability management
-- Workload analysis
-- Deadline and conflict detection
-- Study schedule generation
-- Task dependency management
-- Academic progress analytics
-- Automated unit and integration testing
-- Git and GitHub version control
-- GitHub Actions Continuous Integration (CI)
+- Multi-user academic workload planning.
+- Local execution on a student's computer.
+- SQLite relational database.
+- User registration and login.
+- JWT authentication and authorization.
+- Course management.
+- Task management.
+- Task deadlines.
+- Estimated task effort.
+- Task importance.
+- Task status.
+- Task dependencies.
+- Daily study availability.
+- Priority calculation.
+- Workload analysis.
+- Deadline conflict detection.
+- Schedule generation.
+- Progress analytics.
+- Automated testing.
+- GitHub repository.
+- GitHub Actions CI workflow.
 
-## 2.2 Out of Scope
+## 2.2 Out-of-Scope
 
-The following are outside the scope of this project:
+The following are outside the scope:
 
-- Cloud deployment
-- Third-party API integration
-- Advanced AI/ML models
-- Mobile application
-- Commercial production deployment
-- CI/CD deployment pipeline
+- Cloud deployment.
+- Third-party API integration.
+- Advanced AI/ML models.
+- Mobile application.
+- Fully polished commercial product.
+- Production CI/CD deployment pipeline.
 
 ---
 
 # 3. Stakeholders
 
-## 3.1 Student / End User
+## 3.1 Students
 
-The student uses the system to:
+Students are the primary users of the system.
 
-- Create an account
-- Manage courses
-- Add and manage academic tasks
-- Set study availability
-- View workload
-- Generate study schedules
-- Manage dependencies
-- Detect conflicts
-- Monitor progress
+They can:
 
-## 3.2 Instructor
+- Register an account.
+- Login and logout.
+- Create courses.
+- Create academic tasks.
+- Set task deadlines.
+- Set task importance.
+- Estimate task effort.
+- Set task status.
+- Define dependencies.
+- Define daily availability.
+- Analyze workload.
+- Generate schedules.
+- View progress analytics.
 
-The instructor evaluates the project according to the required software engineering, testing, documentation, Git/GitHub and CI requirements.
+## 3.2 Development Team
 
----
+The development team is responsible for:
 
-# 4. User Roles
+- Requirements analysis.
+- System design.
+- Implementation.
+- Testing.
+- Documentation.
+- Git/GitHub version control.
+- Continuous Integration.
 
-## 4.1 Student
+## 3.3 Instructor
 
-The primary system user.
-
-The student can:
-
-- Register and log in
-- Manage personal courses
-- Manage personal tasks
-- Set availability
-- Analyze workload
-- Generate schedules
-- Manage task dependencies
-- View conflicts
-- View analytics
-- Logout
-
-User data is isolated using the authenticated user's ID.
+The instructor evaluates the project according to the provided software engineering requirements.
 
 ---
 
-# 5. Functional Requirements
+# 4. User and Data Requirements
 
-## FR-01: Course and Task Management
+## 4.1 User-Provided Data
 
-The system shall allow users to create and maintain courses and academic tasks.
+The user can enter:
 
-A course contains:
+### Courses
 
-- Course name
-- Course code
+- Course name.
+- Course code.
 
-A task contains:
+### Tasks
 
-- Task title
-- Course
-- Deadline
-- Importance
-- Estimated effort
-- Status
+- Task title.
+- Course.
+- Deadline.
+- Importance from 1–5.
+- Estimated effort in hours.
+- Status.
 
-Supported task statuses include:
+### Dependencies
 
-- Pending
-- In Progress
-- Completed
+- Prerequisite relationships between tasks.
 
-Users can also delete courses and tasks.
+### Availability
+
+- Available study hours for each day.
+
+## 4.2 System-Derived Data
+
+The system calculates:
+
+- Task priority scores.
+- Task ordering.
+- Daily workload.
+- Workload warnings.
+- Deadline conflicts.
+- Capacity conflicts.
+- Suggested schedules.
+- Completion percentage.
+- Overdue tasks.
+- Remaining workload.
 
 ---
+
+# 5. Demonstration Dataset
+
+For demonstration purposes, the application should provide realistic sample data.
+
+The demonstration dataset contains:
+
+- Two demo users.
+- Each user has 6–7 courses.
+- Each course contains 8–12 sample tasks.
+- Tasks contain realistic deadlines, importance and estimated effort.
+
+The application must also allow users to enter their own data.
+
+Automated tests must use isolated test data and must not damage the demonstration database.
+
+---
+
+# 6. Functional Requirements
+
+## FR-01: Task and Course Management
+
+The system shall allow users to create, view, update and delete courses and academic tasks.
+
+Each task shall contain at minimum:
+
+- Title.
+- Course.
+- Deadline.
+- Importance.
+- Estimated effort.
+- Status.
 
 ## FR-02: Smart Priority Management
 
-The system shall calculate a priority score for each task.
+The system shall calculate a priority score using:
 
-The priority calculation considers:
+- Urgency.
+- Importance.
+- Estimated effort.
 
-- Urgency
-- Importance
-- Estimated effort
+The priority model uses:
 
-The priority score is used to classify tasks as:
+**U = Urgency**
 
-- High Priority
-- Medium Priority
-- Low Priority
+**I = Importance**
 
-Urgency increases as the deadline becomes closer.
+**E = Estimated Effort**
 
----
+The resulting score shall be used to classify and order tasks according to their importance.
 
 ## FR-03: Workload Analysis
 
-The system shall calculate academic workload based on estimated task effort.
+The system shall calculate total estimated work for a selected day or period.
 
-The system compares:
+The calculated workload shall be compared with the user's available study hours.
 
-- Required workload
-- Available study hours
-
-The system identifies overloaded days when workload exceeds available study capacity.
-
----
+The system shall identify periods where planned workload exceeds available capacity.
 
 ## FR-04: Deadline and Conflict Detection
 
-The system shall identify planning conflicts including:
+The system shall identify planning problems including:
 
-- Multiple tasks with the same deadline
-- Tasks with close deadlines
-- Tasks with insufficient preparation time
-- Overloaded workload periods
+- Overloaded days.
+- Multiple tasks with close deadlines.
+- Insufficient preparation time.
+- Dependency-related deadline problems.
 
-The system displays warnings to the user when conflicts are detected.
-
----
+The system shall clearly communicate detected conflicts to the user.
 
 ## FR-05: Study Schedule Generation
 
-The system shall generate a suggested study schedule.
+The system shall generate a suggested study schedule using a documented heuristic.
 
-The scheduling process considers:
+The schedule shall consider:
 
-- Task importance
-- Task deadlines
-- Estimated effort
-- Daily study capacity
+- Deadlines.
+- Priority.
+- Remaining estimated effort.
+- Task dependencies.
+- Daily study capacity.
 
-The system does not allocate more study hours than the configured daily capacity.
+The schedule shall never allocate more hours to a day than the configured capacity.
 
-Tasks that cannot be fully scheduled are reported as unscheduled.
-
----
+Tasks that cannot be scheduled shall be reported instead of silently being ignored.
 
 ## FR-06: Task Dependencies
 
 The system shall allow users to create prerequisite relationships between tasks.
 
-For example:
+A dependent task shall not be allowed to become completed while its prerequisite tasks remain incomplete.
 
-Task B depends on Task A.
+The system shall reject:
 
-The system prevents a task from depending on itself.
-
-Only tasks belonging to the authenticated user can be connected through dependencies.
-
----
+- Self-dependencies.
+- Duplicate dependency relationships.
+- Circular dependency relationships where dependency chains are supported.
 
 ## FR-07: Progress Analytics
 
-The system shall provide calculated academic progress information including:
+The system shall display calculated academic progress indicators including:
 
-- Total tasks
-- Completed tasks
-- Pending tasks
-- In-progress tasks
-- Overdue tasks
-- Remaining workload
-- Completion percentage
-- Total courses
+- Total tasks.
+- Completed tasks.
+- Pending tasks.
+- In-progress tasks.
+- Overdue tasks.
+- Remaining workload.
+- Completion percentage.
 
-All values are calculated from stored application data.
-
----
+All values shall be calculated from application data.
 
 ## FR-08: Account Registration and Login
 
-The system shall allow users to create accounts and authenticate using valid credentials.
+The system shall allow users to register and authenticate using valid credentials.
 
 The system shall:
 
-- Validate username and password
-- Prevent duplicate usernames
-- Require passwords of appropriate length
-- Hash passwords before storing them
-- Never store plaintext passwords
-
----
+- Validate username and password.
+- Prevent duplicate usernames.
+- Hash passwords securely.
+- Never store plaintext passwords.
+- Reject invalid login credentials.
 
 ## FR-09: JWT Authentication
 
-After successful login, the system shall generate a signed JWT.
+After successful login, the system shall issue a signed JWT.
 
-The JWT contains:
+The JWT shall contain documented claims including:
 
-- User ID (`sub`)
-- Issue time (`iat`)
-- Expiry time (`exp`)
+- User ID / subject.
+- Issue time.
+- Expiration time.
 
-The system validates the token signature and expiry.
+The system shall validate:
 
-Malformed or invalid tokens are safely rejected.
+- JWT signature.
+- Token expiration.
+- Token structure.
 
----
+The system shall safely reject:
 
-## FR-10: Streamlit Dashboards and Navigation
+- Missing tokens.
+- Malformed tokens.
+- Expired tokens.
+- Invalid tokens.
+- Invalid signatures.
 
-The system shall provide separate Streamlit views for major workflows.
+## FR-10: Streamlit Dashboards
 
-The application includes:
+The system shall provide Streamlit pages/views for:
 
-- Dashboard
-- Courses
-- Tasks
-- Availability
-- Workload
-- Schedule
-- Dependencies
-- Conflicts
-- Analytics
-- Authentication
+- Authentication.
+- Dashboard.
+- Courses.
+- Tasks.
+- Availability.
+- Workload.
+- Schedule.
+- Dependencies.
+- Conflicts.
+- Analytics.
 
-Authenticated users can access their own academic workspace.
-
----
+Authenticated users shall only access their own data.
 
 ## FR-11: Logout and Session Handling
 
 The system shall provide a logout function.
 
-Logout clears:
+Logout shall:
 
-- Login state
-- User ID
-- Username
-- Access token
-- Generated schedule information
+- Clear the locally held authentication state.
+- Clear the locally stored token.
+- Return the user to the authentication page.
 
-After logout, the user is returned to the authentication page.
+The system shall define token expiry and re-authentication behavior.
 
 ---
 
-# 6. Non-Functional Requirements
+# 7. Non-Functional Requirements
 
 ## NFR-01: Usability
 
-The application should provide understandable workflows for students without requiring specialist technical knowledge.
+The core workflows should be understandable and usable without specialist knowledge.
 
 ## NFR-02: Maintainability
 
-The application separates:
+The application shall separate:
 
-- Presentation
-- Business logic
-- Data access
+- Presentation logic.
+- Business logic.
+- Data-access logic.
 
 ## NFR-03: Modularity
 
-Priority, workload, scheduling, dependency, conflict and analytics functionality are implemented as separate services.
+Major functionality shall be logically separated into modules.
+
+Examples include:
+
+- Authentication.
+- Priority calculation.
+- Workload analysis.
+- Dependency management.
+- Scheduling.
+- Analytics.
 
 ## NFR-04: Reliability
 
-The system validates user input and safely handles invalid values.
+The system shall validate input and safely handle:
+
+- Missing data.
+- Invalid data.
+- Boundary values.
+- Conflicting data.
 
 ## NFR-05: Data Integrity
 
-User-owned courses and tasks are associated with the correct user ID.
+The system shall preserve valid relationships between:
+
+- Users.
+- Courses.
+- Tasks.
+- Dependencies.
+- Availability records.
 
 ## NFR-06: Portability
 
-The application can be executed locally using Python, a virtual environment and the documented dependencies.
+The project shall provide instructions for running the application on a clean development environment.
 
 ## NFR-07: Traceability
 
-Requirements are mapped to implementation modules and automated tests.
+Requirements shall be traceable to:
+
+- Design modules.
+- Implementation modules.
+- Test cases.
 
 ## NFR-08: Privacy
 
-Users should only access their own courses, tasks, availability and academic information.
+The system shall prevent one user from accessing another user's:
+
+- Courses.
+- Tasks.
+- Dependencies.
+- Availability.
+- Workload.
+- Analytics.
 
 ---
 
-# 7. System Constraints
+# 8. System Architecture
+
+The application follows a layered architecture.
+
+## 8.1 Presentation Layer
+
+Implemented using Streamlit.
+
+Responsibilities:
+
+- Login and registration.
+- Dashboard.
+- Course pages.
+- Task pages.
+- Availability page.
+- Workload page.
+- Schedule page.
+- Dependency page.
+- Conflict page.
+- Analytics page.
+
+## 8.2 Authentication and Authorization Layer
+
+Responsibilities:
+
+- Password hashing.
+- Credential verification.
+- JWT creation.
+- JWT validation.
+- User authentication.
+- User authorization.
+- Ownership validation.
+
+## 8.3 Business Logic Layer
+
+Services handle:
+
+- User management.
+- Course management.
+- Task management.
+- Priority calculation.
+- Workload analysis.
+- Conflict detection.
+- Dependency management.
+- Schedule generation.
+- Analytics.
+
+## 8.4 Data Access Layer
+
+Repositories handle:
+
+- Database queries.
+- Data insertion.
+- Data updates.
+- Data deletion.
+- User ownership filtering.
+
+## 8.5 Database
+
+SQLite is used as the local relational database.
+
+Main entities include:
+
+- User.
+- Course.
+- Task.
+- Availability.
+- Task Dependency.
+
+---
+
+# 9. User Stories
+
+## US-01: Registration
+
+As a student, I want to create an account so that I can manage my academic workload privately.
+
+## US-02: Login
+
+As a student, I want to login securely so that I can access my academic information.
+
+## US-03: Course Management
+
+As a student, I want to add and manage courses so that my academic subjects are organized.
+
+## US-04: Task Management
+
+As a student, I want to add assignments and other academic tasks so that I can track my work.
+
+## US-05: Priority
+
+As a student, I want tasks to be prioritized so that I know what to work on first.
+
+## US-06: Workload
+
+As a student, I want to compare my workload with available study time so that I can identify overloaded days.
+
+## US-07: Conflict Detection
+
+As a student, I want deadline conflicts to be detected so that I can plan ahead.
+
+## US-08: Dependencies
+
+As a student, I want to define prerequisite tasks so that dependent work is completed in the correct order.
+
+## US-09: Schedule
+
+As a student, I want the system to generate a study schedule so that my available time is used effectively.
+
+## US-10: Analytics
+
+As a student, I want progress analytics so that I can monitor my academic performance.
+
+## US-11: Logout
+
+As a student, I want to logout so that my account remains protected.
+
+---
+
+# 10. Assumptions
+
+The following assumptions are made:
+
+1. The user has a computer capable of running Python.
+2. The user can install the required Python packages.
+3. The application is executed locally.
+4. Users provide accurate task and availability information.
+5. The SQLite database is accessible to the application.
+6. Users maintain their own account credentials securely.
+7. Internet access is not required for normal application execution.
+8. GitHub is used for source-code management and CI evidence.
+
+---
+
+# 11. Constraints
 
 The system has the following constraints:
 
-- Python is used for implementation.
+- The application uses Python.
 - Streamlit is used for the user interface.
-- SQLite is used as the local relational database.
+- SQLite is used for local persistence.
 - JWT is used for authentication.
 - The application runs locally.
-- Internet access is not required for normal application operation.
+- No cloud deployment is required.
 - No third-party APIs are required.
-- The system is not designed as a mobile application.
+- No advanced AI/ML functionality is required.
+- Automated testing must be implemented.
+- GitHub Actions must execute the automated tests.
 
 ---
 
-# 8. Assumptions
+# 12. Security Requirements
 
-The system assumes that:
+The system shall:
 
-- Students provide correct academic information.
-- Users enter realistic estimated task effort.
-- Users configure their available study hours.
-- Deadlines are entered correctly.
-- The local database is accessible to the application.
-- Users keep their login credentials private.
-
----
-
-# 9. Use Cases
-
-## UC-01: Register Account
-
-**Actor:** Student
-
-**Steps:**
-1. Student opens the application.
-2. Student selects Register.
-3. Student enters username and password.
-4. System validates the information.
-5. System hashes the password.
-6. System creates the account.
-
-**Result:** Account is created successfully.
+1. Hash passwords before storing them.
+2. Never store plaintext passwords.
+3. Generate signed JWT tokens after successful authentication.
+4. Include user identification in JWT claims.
+5. Include token expiration.
+6. Validate JWT signatures.
+7. Reject expired tokens.
+8. Reject malformed tokens.
+9. Reject invalid tokens.
+10. Enforce ownership of user resources.
+11. Prevent users from accessing another user's data.
+12. Clear authentication state during logout.
 
 ---
 
-## UC-02: Login
+# 13. Data Isolation Requirements
 
-**Actor:** Student
+Each user's data shall be isolated.
 
-**Steps:**
-1. Student enters username and password.
-2. System verifies credentials.
-3. System creates a JWT.
-4. System stores authentication state.
-5. Student enters the dashboard.
+For example:
 
-**Result:** Authenticated session is created.
+- User A can access User A's courses.
+- User A can access User A's tasks.
+- User A cannot access User B's courses.
+- User A cannot modify User B's tasks.
+- User A cannot delete User B's tasks.
+- User A cannot view User B's analytics.
 
----
-
-## UC-03: Add Course
-
-**Actor:** Student
-
-**Steps:**
-1. Student opens Courses.
-2. Student enters course name and code.
-3. Student selects Add Course.
-4. System stores the course for the authenticated user.
-
-**Result:** Course appears in the user's course list.
+All relevant database queries shall apply user ownership filtering.
 
 ---
 
-## UC-04: Add Task
+# 14. Testing Requirements
 
-**Actor:** Student
+The application shall include automated unit and integration tests.
 
-**Steps:**
-1. Student opens Tasks.
-2. Student enters task information.
-3. Student selects Add Task.
-4. System validates the input.
-5. System stores the task.
-6. System calculates its priority when displayed.
+## 14.1 Unit Testing
 
-**Result:** Task appears in the user's task list.
+Unit tests shall cover:
 
----
+- Priority calculation.
+- Priority labels.
+- Workload calculation.
+- Capacity checking.
+- Conflict detection.
+- Dependency validation.
+- Schedule generation.
+- Password hashing.
+- Password verification.
+- JWT creation.
+- JWT validation.
+- Authorization.
 
-## UC-05: Analyze Workload
+## 14.2 Integration Testing
 
-**Actor:** Student
+Integration tests shall cover:
 
-**Steps:**
-1. Student configures study availability.
-2. Student opens Workload.
-3. System calculates workload.
-4. System compares workload with available capacity.
-5. System displays overloaded days.
+- User registration.
+- Login.
+- JWT generation.
+- Protected workflow.
+- User data isolation.
+- Invalid token handling.
+- Persistence.
+- Dependency workflows.
+- Schedule generation.
 
-**Result:** Student can identify workload problems.
+## 14.3 Negative Testing
 
----
+Negative tests shall include:
 
-## UC-06: Generate Schedule
-
-**Actor:** Student
-
-**Steps:**
-1. Student adds tasks.
-2. Student configures availability.
-3. Student opens Schedule.
-4. Student selects Generate Study Schedule.
-5. System allocates available study hours.
-6. System reports unscheduled work if necessary.
-
-**Result:** A suggested study schedule is displayed.
-
----
-
-## UC-07: Manage Dependencies
-
-**Actor:** Student
-
-**Steps:**
-1. Student opens Dependencies.
-2. Student selects a task.
-3. Student selects its prerequisite task.
-4. System validates the relationship.
-5. System stores the dependency.
-
-**Result:** Dependency is displayed.
+- Wrong password.
+- Invalid username.
+- Duplicate username.
+- Invalid JWT.
+- Expired JWT.
+- Missing token.
+- Tampered token.
+- Invalid task values.
+- Invalid dependency.
+- Self-dependency.
+- Circular dependency where supported.
+- Workload exceeding capacity.
 
 ---
 
-## UC-08: View Analytics
+# 15. Continuous Integration
 
-**Actor:** Student
+The project shall use GitHub Actions.
 
-**Steps:**
-1. Student opens Analytics.
-2. System retrieves task data.
-3. System calculates progress statistics.
-4. System displays completion and workload information.
+The CI workflow shall:
 
-**Result:** Student can monitor academic progress.
+1. Run when code is pushed.
+2. Run for pull requests.
+3. Checkout the repository.
+4. Install Python.
+5. Install project dependencies.
+6. Run automated tests.
+7. Report test success or failure.
 
----
+The CI environment shall use an isolated test configuration.
 
-## UC-09: Logout
-
-**Actor:** Student
-
-**Steps:**
-1. Student selects Logout.
-2. System clears authentication state.
-3. System clears the access token.
-4. System returns to authentication.
-
-**Result:** User is logged out.
+The JWT secret used in CI shall be a test-only value and shall not be a real production secret committed to the repository.
 
 ---
 
-# 10. User Stories
+# 16. Acceptance Criteria
 
-### US-01
-As a student, I want to create an account so that I can maintain my own academic data.
+The project shall be considered successful when:
 
-### US-02
-As a student, I want to add courses so that I can organize tasks by course.
+### AC-01
+A user can register and login successfully.
 
-### US-03
-As a student, I want to add tasks with deadlines and estimated effort so that I can plan my academic work.
+### AC-02
+Passwords are stored as hashes and not plaintext.
 
-### US-04
-As a student, I want tasks to receive priority scores so that I know what to work on first.
+### AC-03
+A valid JWT is generated after successful login.
 
-### US-05
-As a student, I want to define my daily study availability so that workload can be compared with my capacity.
+### AC-04
+Invalid JWT tokens are rejected.
 
-### US-06
-As a student, I want conflict detection so that I can identify problematic deadlines.
+### AC-05
+Users can create, update, view and delete courses.
 
-### US-07
-As a student, I want a generated schedule so that I can organize available study time.
+### AC-06
+Users can create and manage academic tasks.
 
-### US-08
-As a student, I want task dependencies so that prerequisite relationships can be managed.
+### AC-07
+Tasks contain deadline, importance, estimated effort and status.
 
-### US-09
-As a student, I want progress analytics so that I can monitor completion and remaining workload.
+### AC-08
+The system calculates task priorities.
 
-### US-10
-As a student, I want secure login and logout so that my academic information remains protected.
+### AC-09
+The system calculates workload.
 
----
+### AC-10
+The system detects workload and deadline conflicts.
 
-# 11. Acceptance Criteria
+### AC-11
+The system supports task dependencies.
 
-The system is considered acceptable when:
+### AC-12
+The system generates a schedule without exceeding daily capacity.
 
-1. A new user can register successfully.
-2. Duplicate usernames are rejected.
-3. Passwords are stored as hashes rather than plaintext.
-4. A valid user can log in.
-5. A JWT is generated after successful login.
-6. Invalid JWT tokens are rejected.
-7. Users can create courses.
-8. Users can create and manage tasks.
-9. Task priority is calculated from urgency, importance and effort.
-10. Workload is compared against study availability.
-11. Deadline conflicts are detected.
-12. Study schedules respect configured daily capacity.
-13. Unscheduled tasks are reported.
-14. Task dependencies can be created and removed.
-15. Academic progress statistics are calculated from stored data.
-16. Logout clears authentication state.
-17. Automated tests pass successfully.
-18. GitHub Actions executes the automated tests successfully.
+### AC-13
+The system reports tasks that cannot be scheduled.
 
----
+### AC-14
+The system displays progress analytics.
 
-# 12. Testing Summary
+### AC-15
+One user cannot access another user's data.
 
-The project includes automated unit and integration tests.
+### AC-16
+Logout clears authentication/session state.
 
-Current test execution:
+### AC-17
+Automated tests execute successfully.
 
-**15 tests passed successfully.**
+### AC-18
+GitHub Actions successfully runs the test suite.
 
-The tests cover:
+### AC-19
+The repository contains SRS, SDS, STS and implementation code.
 
-- Priority calculation
-- Priority labels
-- Workload calculation
-- Completed task handling
-- Deadline conflicts
-- Close deadlines
-- Completion percentage
-- Remaining workload
-- Password hashing
-- Password verification
-- JWT creation
-- JWT validation
-- Invalid token handling
-- Authentication workflow
-- Integration workflow
+### AC-20
+The application includes realistic demonstration data.
 
 ---
 
-# 13. Version Control and CI
+# 17. Requirements Traceability Summary
 
-The project uses Git for version control and GitHub for repository hosting.
-
-The repository contains a GitHub Actions workflow:
-
-`.github/workflows/ci.yml`
-
-The CI workflow:
-
-1. Checks out the repository.
-2. Sets up Python.
-3. Installs project dependencies.
-4. Runs the automated pytest test suite.
-
-The CI workflow is triggered on pushes and pull requests to the `master` branch.
+| Requirement | Main Module | Test Area |
+|---|---|---|
+| FR-01 | Course/Task Services | Course/Task Tests |
+| FR-02 | Priority Service | Priority Tests |
+| FR-03 | Workload Service | Workload Tests |
+| FR-04 | Conflict Service | Conflict Tests |
+| FR-05 | Schedule Service | Schedule Tests |
+| FR-06 | Dependency Service | Dependency Tests |
+| FR-07 | Analytics Service | Analytics Tests |
+| FR-08 | User/Auth Service | Authentication Tests |
+| FR-09 | Auth Service | JWT Tests |
+| FR-10 | Streamlit Pages | Integration Tests |
+| FR-11 | App Session | Authentication Tests |
 
 ---
 
-# 14. Conclusion
+# 18. Conclusion
 
-The Academic Workload Planner provides a modular solution for managing academic workload.
+The Academic Workload Planner is designed as a modular, secure and maintainable academic planning system.
 
-The application combines authentication, course and task management, priority calculation, workload analysis, conflict detection, scheduling, dependency management and academic analytics.
+The application provides students with tools to manage courses and tasks, calculate priorities, analyze workload, identify conflicts, manage dependencies, generate study schedules and monitor progress.
 
-Automated testing and GitHub Actions CI provide verification of the implemented functionality and support reliable software development practices.
+The project follows software engineering principles through:
+
+- Formal requirements.
+- Layered architecture.
+- Modular implementation.
+- Automated testing.
+- Git version control.
+- GitHub repository management.
+- GitHub Actions Continuous Integration.
+
+The final system is intended to provide students with a practical solution for organizing and planning their academic workload while demonstrating proper software engineering practices.
