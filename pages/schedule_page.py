@@ -2,8 +2,11 @@ import streamlit as st
 
 from database import SessionLocal
 
+from models.dependency import TaskDependency
+
 from services.task_service import list_user_tasks
 from services.availability_service import list_availability
+
 from services.schedule_service import (
     generate_schedule,
     get_schedule_summary
@@ -16,8 +19,8 @@ def show_schedule_page():
 
     st.write(
         "Generate a study schedule based on "
-        "your deadlines, task importance and "
-        "daily study availability."
+        "deadlines, task importance, estimated effort, "
+        "dependencies and daily study availability."
     )
 
     user_id = st.session_state.get("user_id")
@@ -43,6 +46,25 @@ def show_schedule_page():
         )
 
         # ------------------------------------------------
+        # GET DEPENDENCIES
+        # ------------------------------------------------
+
+        task_ids = {
+            task.id
+            for task in tasks
+        }
+
+        dependencies = (
+            db.query(TaskDependency)
+            .filter(
+                TaskDependency.task_id.in_(task_ids)
+            )
+            .all()
+            if task_ids
+            else []
+        )
+
+        # ------------------------------------------------
         # CHECK DATA
         # ------------------------------------------------
 
@@ -64,6 +86,18 @@ def show_schedule_page():
             return
 
         # ------------------------------------------------
+        # SHOW DEPENDENCY INFORMATION
+        # ------------------------------------------------
+
+        if dependencies:
+
+            st.info(
+                f"🔗 {len(dependencies)} task "
+                f"dependency relationship(s) will be "
+                f"considered while generating the schedule."
+            )
+
+        # ------------------------------------------------
         # GENERATE BUTTON
         # ------------------------------------------------
 
@@ -74,12 +108,17 @@ def show_schedule_page():
 
             schedule, unscheduled = generate_schedule(
                 tasks,
-                availability
+                availability,
+                dependencies
             )
 
-            st.session_state["generated_schedule"] = schedule
+            st.session_state["generated_schedule"] = (
+                schedule
+            )
 
-            st.session_state["unscheduled_tasks"] = unscheduled
+            st.session_state["unscheduled_tasks"] = (
+                unscheduled
+            )
 
         # ------------------------------------------------
         # GET SAVED SCHEDULE
@@ -103,7 +142,9 @@ def show_schedule_page():
 
             st.divider()
 
-            st.subheader("📚 Generated Study Schedule")
+            st.subheader(
+                "📚 Generated Study Schedule"
+            )
 
             summary = get_schedule_summary(
                 schedule
